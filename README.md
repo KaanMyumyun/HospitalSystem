@@ -71,7 +71,8 @@ scale-up runs the exact image tag built from the commit that passed CI.
 Every action is pinned to a full commit SHA, because a version tag can be
 moved to different code. For the same reason the Dockerfiles pin each base
 image by digest as well as tag. Dependabot (`.github/dependabot.yml`) opens
-weekly pull requests that update both kinds of pin.
+weekly pull requests that update both kinds of pin. It does not move the .NET
+images to a new major version: those follow the projects' target framework.
 
 The workflows read these repository variables. All but the last two can be
 secrets instead. Docker Image CI also needs the `DOCKER_USERNAME` and
