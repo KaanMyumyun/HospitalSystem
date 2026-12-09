@@ -9,7 +9,8 @@ import {
   toClinicIsoString,
   wallClock,
 } from './clinicTime'
-import { formatHourRange, formatLongDate, formatTime, isSameDay } from './format'
+import { longDate, timeOf } from './dates'
+import { formatHourRange } from './format'
 import { buildWeekSlots, dateAtTime, dayStart, weekDays, weekRange } from './schedule'
 
 const nineToFive: ScheduleDto = {
@@ -116,9 +117,9 @@ describe('clinic days', () => {
     const late = new Date('2026-09-21T22:30:00Z')
 
     expect(clinicDate(late)).toBe('2026-09-22')
-    expect(formatLongDate(late)).toBe('Tuesday, Sep 22')
-    expect(formatTime(late)).toBe('12:30')
-    expect(isSameDay(late, new Date('2026-09-22T09:00:00Z'))).toBe(true)
+    expect(longDate(late)).toBe('Tuesday 22 September')
+    expect(timeOf(late)).toBe('12:30')
+    expect(clinicDate(new Date('2026-09-22T09:00:00Z'))).toBe(clinicDate(late))
   })
 })
 
@@ -131,7 +132,7 @@ describe('the grid in the clinic zone', () => {
         const rows = buildWeekSlots(nineToFive, 7, [], 1)
 
         expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(computer)
-        expect(formatHourRange(nineToFive)).toBe('09:00-17:00')
+        expect(formatHourRange(nineToFive)).toBe('09:00–17:00')
         expect(rows[0]?.[0]?.time).toBe('09:00')
         expect(rows[rows.length - 1]?.[0]?.time).toBe('16:00')
       })
@@ -161,7 +162,7 @@ describe('the grid in the clinic zone', () => {
 
         expect(toClinicIsoString(from)).toMatch(/T00:00:00\+03:00$/)
         expect(toClinicIsoString(to)).toMatch(/T00:00:00\+03:00$/)
-        expect(formatLongDate(from)).toMatch(/^Monday/)
+        expect(longDate(from)).toMatch(/^Monday/)
         expect(clinicDate(dayStart(0))).toBe(clinicDate(new Date()))
       })
     })

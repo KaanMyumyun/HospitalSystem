@@ -99,6 +99,18 @@ tagged releases yet, so everything is listed under Unreleased.
 - A backend test lists every endpoint with the roles that may call it, and
   another fails when a policy lets different roles in for the controllers and
   for the services.
+- The frontend speaks English and Bulgarian, switchable on the sign-in page
+  and from the user menu. Dates, server errors and audit log details are
+  worded in the chosen language.
+- A Day view in reception: one department, one column per doctor.
+- An admin Overview of what needs attention (accounts waiting for a role,
+  doctors without hours, open departments with no doctor, failed sign-ins),
+  and a wizard that adds a doctor (account, department and hours) in one go.
+- Patient records have their own address (`#/patients/<id>`), and a visit can
+  be booked straight from one.
+- `e2e/visual.spec.ts`, a screenshot pass over every screen against a seeded
+  clinic (`VISUAL=1`), and end-to-end checks for accessibility (axe), target
+  sizes and response times.
 
 ### Changed
 
@@ -293,21 +305,36 @@ tagged releases yet, so everything is listed under Unreleased.
 - EF Core no longer logs every SQL command:
   `Microsoft.EntityFrameworkCore.Database.Command` logs at `Warning` in
   `appsettings.json`.
-- The frontend is redesigned: a new look (paper and ink with a green accent,
-  bundled fonts that cover Cyrillic, light and dark themes) and reworked
-  screens. Reception is a timetable with patient names, breaks and time off,
-  today's column and the current time, and booking finds patients already on
-  file as you type. There is a command palette (Ctrl K), keyboard navigation
-  in the timetable, a week strip on the doctor's day, schedule cards with a
-  side-sheet editor that checks hours, slot length, days and the break before
-  saving, and layouts for phones. Screens say when the API cannot be reached.
-  The folder, build, `Dockerfile` and deployment are unchanged.
+- The frontend is rebuilt as "Wayfinding", styled after hospital signage:
+  departments are coloured zone signs with three-letter codes, times are big
+  and tabular, red marks only cancelling, the current time and security
+  events, and amber only what needs attention. It is built on React Aria
+  Components, TanStack Query and TanStack Router, follows WCAG 2.2 AA, and
+  has light and dark themes and layouts for tablets and phones. A top bar
+  holds the role's screens, a search field for patients, doctors, departments,
+  staff and screens (`/` or Ctrl/⌘ K; doctors, with one screen, have none),
+  the clinic clock and a user menu. The sign-in page says what each account
+  can do.
+  Reception is a calendar-style week with a side panel; booking is three
+  steps (when, patient, confirm) that can start from an open slot, the New
+  booking button or a patient record, and lists the earliest openings in a
+  department. A booking can be dragged to an open slot, or moved from the
+  keyboard with M, and moves can be undone. Cancelled future bookings stay
+  visible in the slot they freed, and a notice says when bookings on screen
+  could not be refreshed. Leaving a half-filled booking, sheet or the
+  add-a-doctor wizard (by a tab, the browser's Back button or closing the
+  page) asks first. Requests stay within the API's per-address limit, and a
+  pause after too many requests explains itself and resumes on its own. The
+  Users screen is now called Staff. The folder, build, `Dockerfile` and
+  deployment are unchanged.
 - The API uses Swashbuckle 11, which is built on `Microsoft.OpenApi` 3.x, so
   `Microsoft.OpenApi` is on 3.x again. Swagger and `openapi.json` are
   unchanged.
 
 ### Removed
 
+- The separate Schedules screen. Working hours and time off are edited from
+  each doctor, and `#/admin/schedules` opens the doctors' hours view.
 - The admin screen's "Recent activity" list, which only showed this
   browser's own changes; the audit log covers it.
 - Three migrations that did nothing. A database that applied them keeps their

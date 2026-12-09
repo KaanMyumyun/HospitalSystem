@@ -1,0 +1,83 @@
+type Shape =
+  | ['path', { d: string }]
+  | ['circle', { cx: number; cy: number; r: number }]
+  | ['rect', { x: number; y: number; width: number; height: number }]
+
+export const icons = {
+  search: [['circle', { cx: 10.5, cy: 10.5, r: 6.5 }], ['path', { d: 'M15.5 15.5 21 21' }]],
+  calendar: [['rect', { x: 3, y: 5, width: 18, height: 16 }], ['path', { d: 'M3 10h18M8 3v4M16 3v4' }]],
+  calendarPlus: [['rect', { x: 3, y: 5, width: 18, height: 16 }], ['path', { d: 'M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5' }]],
+  person: [['circle', { cx: 12, cy: 8, r: 4 }], ['path', { d: 'M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8' }]],
+  people: [
+    ['circle', { cx: 9, cy: 8, r: 3.5 }],
+    ['path', { d: 'M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M15 4.8a3.5 3.5 0 0 1 0 6.4M17.5 13.9c2.4.9 4 3.2 4 6.1' }],
+  ],
+  patientCard: [
+    ['rect', { x: 3, y: 4, width: 18, height: 16 }],
+    ['circle', { cx: 9, cy: 10.5, r: 2.5 }],
+    ['path', { d: 'M5.5 17c.6-2 1.9-3 3.5-3s2.9 1 3.5 3M14.5 9.5h4M14.5 13.5h4' }],
+  ],
+  plus: [['path', { d: 'M12 4v16M4 12h16' }]],
+  pencil: [['path', { d: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' }]],
+  bin: [['path', { d: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6' }]],
+  clock: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7v5l3 3' }]],
+  chevronLeft: [['path', { d: 'M15 5l-7 7 7 7' }]],
+  chevronRight: [['path', { d: 'M9 5l7 7-7 7' }]],
+  chevronDown: [['path', { d: 'M5 9l7 7 7-7' }]],
+  chevronUp: [['path', { d: 'M5 15l7-7 7 7' }]],
+  arrowLeft: [['path', { d: 'M20 12H5M10 6l-6 6 6 6' }]],
+  arrowRight: [['path', { d: 'M4 12h15M14 6l6 6-6 6' }]],
+  close: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
+  check: [['path', { d: 'M4 12.5l5 5L20 6.5' }]],
+  alert: [['path', { d: 'M12 3 2 21h20zM12 10v5M12 18v.01' }]],
+  info: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 11v6M12 7.5v.01' }]],
+  lock: [['rect', { x: 5, y: 11, width: 14, height: 10 }], ['path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' }]],
+  eye: [['path', { d: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+  eyeOff: [['path', { d: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM3 3l18 18' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+  signOut: [['path', { d: 'M10 4H4v16h6M14 8l4 4-4 4M18 12H9' }]],
+  building: [['path', { d: 'M4 21V5l8-2v18M12 7l8 2v12M2 21h20M7 8v.01M7 12v.01M7 16v.01M16 12v.01M16 16v.01' }]],
+  stethoscope: [
+    ['path', { d: 'M5 3v5a5 5 0 0 0 10 0V3M10 13v1.5a5.5 5.5 0 0 0 11 0V12' }],
+    ['circle', { cx: 21, cy: 10, r: 2 }],
+  ],
+  grid: [
+    ['rect', { x: 3, y: 3, width: 7.5, height: 7.5 }],
+    ['rect', { x: 13.5, y: 3, width: 7.5, height: 7.5 }],
+    ['rect', { x: 3, y: 13.5, width: 7.5, height: 7.5 }],
+    ['rect', { x: 13.5, y: 13.5, width: 7.5, height: 7.5 }],
+  ],
+  list: [['path', { d: 'M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2' }]],
+  document: [['path', { d: 'M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h8' }]],
+  ruler: [['rect', { x: 2, y: 8, width: 20, height: 8 }], ['path', { d: 'M6 8v3M10 8v4M14 8v3M18 8v4' }]],
+  history: [['path', { d: 'M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2' }]],
+  move: [['path', { d: 'M3 12h13M12 7l5 5-5 5M21 4v16' }]],
+  undo: [['path', { d: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3' }]],
+  sun: [
+    ['circle', { cx: 12, cy: 12, r: 4 }],
+    ['path', { d: 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }],
+  ],
+  moon: [['path', { d: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z' }]],
+  monitor: [['rect', { x: 3, y: 4, width: 18, height: 12 }], ['path', { d: 'M8 20h8M12 16v4' }]],
+  keyboard: [['rect', { x: 2, y: 6, width: 20, height: 12 }], ['path', { d: 'M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10' }]],
+  globe: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { d: 'M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z' }],
+  ],
+  key: [['circle', { cx: 8, cy: 15, r: 4 }], ['path', { d: 'M11 12l9-9M16 7l3 3M14 9l2 2' }]],
+  shield: [['path', { d: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z' }]],
+  phone: [['path', { d: 'M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z' }]],
+  filter: [['path', { d: 'M3 5h18l-7 8v6l-4 2v-8z' }]],
+  refresh: [['path', { d: 'M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3M5 3v5h5M19 21v-5h-5' }]],
+  ban: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M5.6 5.6l12.8 12.8' }]],
+  userPlus: [['circle', { cx: 9, cy: 8, r: 4 }], ['path', { d: 'M2 21c0-3.9 3.1-7 7-7 1.6 0 3 .5 4.2 1.4M18 14v6M15 17h6' }]],
+  menu: [['path', { d: 'M4 6h16M4 12h16M4 18h16' }]],
+  more: [['path', { d: 'M5 12h.01M12 12h.01M19 12h.01' }]],
+  hourglass: [['path', { d: 'M6 3h12M6 21h12M7 3v3l5 6-5 6v3M17 3v3l-5 6 5 6v3' }]],
+  pause: [['path', { d: 'M9 5v14M15 5v14' }]],
+  external: [['path', { d: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' }]],
+  door: [['path', { d: 'M5 21V3h11v18M3 21h18M12.5 12v.01M16 5l3 1v15' }]],
+  today: [['rect', { x: 3, y: 5, width: 18, height: 16 }], ['path', { d: 'M3 10h18M8 3v4M16 3v4' }], ['rect', { x: 8, y: 13, width: 4, height: 4 }]],
+  coffee: [['path', { d: 'M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3' }]],
+} satisfies Record<string, Shape[]>
+
+export type IconName = keyof typeof icons

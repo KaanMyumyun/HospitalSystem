@@ -1,23 +1,22 @@
-import '@fontsource-variable/newsreader/opsz.css'
-import '@fontsource-variable/newsreader/opsz-italic.css'
-import '@fontsource-variable/literata/opsz.css'
-import '@fontsource-variable/onest/index.css'
-import '@fontsource/ibm-plex-mono/400.css'
-import '@fontsource/ibm-plex-mono/500.css'
-import './styles/tokens.css'
-import './styles/base.css'
-import './ui/ui.css'
-import './shell/shell.css'
+import '@fontsource-variable/sofia-sans/index.css'
+import '@fontsource-variable/sofia-sans-condensed/index.css'
+import './design/tokens.css'
+import './design/base.css'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './App'
 import { removeLegacySession, restoreClinicTimeZone } from './api/client'
-import { applyStoredTheme } from './app/hooks'
-import { ToastProvider } from './ui/Toasts'
+import { queryClient } from './app/queryClient'
+import { router } from './app/router'
+import { applyStoredTheme } from './app/theme'
+import { I18nRoot } from './i18n/I18nRoot'
+import { applyLanguage } from './i18n/language'
 
 removeLegacySession()
 restoreClinicTimeZone()
 applyStoredTheme()
+applyLanguage()
 
 const reloadedAtKey = 'hospital-frontend-reloaded-for-update'
 window.addEventListener('vite:preloadError', () => {
@@ -33,8 +32,10 @@ window.addEventListener('vite:preloadError', () => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ToastProvider>
-      <App />
-    </ToastProvider>
+    <QueryClientProvider client={queryClient}>
+      <I18nRoot>
+        <RouterProvider router={router} />
+      </I18nRoot>
+    </QueryClientProvider>
   </StrictMode>,
 )

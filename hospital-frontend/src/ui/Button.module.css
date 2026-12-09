@@ -1,0 +1,187 @@
+.button {
+  --button-height: 40px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: max(var(--button-height), var(--target));
+  min-width: max(var(--button-height), var(--target));
+  padding: 0 var(--space-4);
+  border: var(--rule) solid transparent;
+  border-radius: var(--radius-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.button[data-size='sm'] {
+  --button-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+
+.button[data-size='lg'] {
+  --button-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-lg);
+}
+
+.button[data-pressed] {
+  transform: translateY(1px);
+}
+
+.button[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.button[data-pending] {
+  cursor: progress;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stretch {
+  width: 100%;
+}
+
+.button[data-variant='primary'] {
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.button[data-variant='primary'][data-hovered] {
+  background: color-mix(in srgb, var(--inverse) 86%, var(--canvas));
+}
+
+.button[data-variant='secondary'] {
+  background: var(--surface);
+  border-color: var(--control);
+  color: var(--ink);
+}
+
+.button[data-variant='secondary'][data-hovered] {
+  background: var(--tint);
+  border-color: var(--ink);
+}
+
+.button[data-variant='tertiary'] {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button[data-variant='tertiary'][data-hovered] {
+  background: var(--tint);
+}
+
+.button[data-variant='destructive'] {
+  background: var(--surface);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.button[data-variant='destructive'][data-hovered] {
+  background: var(--red-tint);
+}
+
+.button[data-variant='destructiveSolid'] {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.button[data-variant='destructiveSolid'][data-hovered] {
+  background: color-mix(in srgb, var(--red) 88%, var(--ink));
+}
+
+.button[data-variant='onBand'] {
+  background: transparent;
+  color: var(--on-band);
+}
+
+.button[data-variant='onBand'][data-hovered] {
+  background: var(--band-hover);
+}
+
+.iconOnly {
+  padding: 0;
+}
+
+.progress {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: var(--rule);
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: currentColor;
+  animation: slide 900ms linear infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress::after {
+    animation: none;
+    width: 100%;
+  }
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  border-radius: var(--radius-1);
+}
+
+.phoneLink {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: var(--target);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.textLink[data-hovered] {
+  text-decoration-thickness: 2px;
+}

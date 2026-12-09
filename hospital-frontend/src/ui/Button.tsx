@@ -1,91 +1,86 @@
-import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from './Icon'
-import type { IconName } from './Icon'
+import type { ReactNode, Ref } from 'react'
+import {
+  Button as AriaButton,
+  Link as AriaLink,
+  type ButtonProps as AriaButtonProps,
+  type LinkProps as AriaLinkProps,
+} from 'react-aria-components'
+import { cx } from './cx'
+import type { IconName } from './icons'
+import { Pictogram } from './Pictogram'
+import styles from './Button.module.css'
 
-export const readOnlyReason = 'Demo accounts are read-only'
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructiveSolid'
+export type ButtonSize = 'sm' | 'md' | 'lg'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'quiet' | 'ghost' | 'danger' | 'danger-solid'
-  size?: 'sm' | 'md' | 'lg'
+type Look = {
+  variant?: ButtonVariant
+  size?: ButtonSize
   icon?: IconName
   iconAfter?: IconName
-  busy?: boolean
-  block?: boolean
-  locked?: boolean
-  ref?: Ref<HTMLButtonElement>
+  stretch?: boolean
+  className?: string
+  children?: ReactNode
 }
 
-export function Button({
-  variant = 'quiet',
-  size = 'md',
-  icon,
-  iconAfter,
-  busy = false,
-  block = false,
-  locked = false,
-  className,
-  children,
-  disabled,
-  title,
-  type = 'button',
-  ref,
-  ...rest
-}: ButtonProps) {
-  const classes = ['btn', `btn-${variant}`, `btn-${size}`, block ? 'btn-block' : '', busy ? 'is-busy' : '', className ?? '']
-    .filter(Boolean)
-    .join(' ')
-  const iconSize = size === 'sm' ? 15 : 17
+function Content({ icon, iconAfter, children, pending }: Pick<Look, 'icon' | 'iconAfter' | 'children'> & { pending?: boolean }) {
   return (
-    <button
-      {...rest}
-      ref={ref}
-      aria-busy={busy || undefined}
-      className={classes}
-      disabled={disabled || locked || busy}
-      title={locked ? readOnlyReason : title}
-      type={type}
-    >
-      {busy ? <span className="spinner" aria-hidden="true" /> : icon ? <Icon name={icon} size={iconSize} /> : null}
-      {children}
-      {iconAfter && <Icon name={iconAfter} size={iconSize} />}
-    </button>
+    <>
+      {icon && <Pictogram name={icon} />}
+      {children !== undefined && children !== null && <span className={styles.label}>{children}</span>}
+      {iconAfter && <Pictogram name={iconAfter} />}
+      {pending && <span className={styles.progress} aria-hidden="true" />}
+    </>
   )
 }
 
-export function IconButton({
-  label,
-  icon,
-  size = 'md',
-  variant = 'ghost',
-  className,
-  type = 'button',
-  locked = false,
-  disabled,
-  ref,
-  ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-  label: string
+export type ButtonProps = Look & Omit<AriaButtonProps, 'className' | 'children' | 'style'> & { ref?: Ref<HTMLButtonElement> }
+
+export function Button({ variant = 'secondary', size = 'md', icon, iconAfter, stretch, className, children, ...props }: ButtonProps) {
+  return (
+    <AriaButton
+      {...props}
+      className={cx(styles.button, stretch && styles.stretch, className)}
+      data-variant={variant}
+      data-size={size}
+    >
+      {({ isPending }) => <Content icon={icon} iconAfter={iconAfter} pending={isPending}>{children}</Content>}
+    </AriaButton>
+  )
+}
+
+export type LinkButtonProps = Look & Omit<AriaLinkProps, 'className' | 'children' | 'style'>
+
+export function LinkButton({ variant = 'secondary', size = 'md', icon, iconAfter, stretch, className, children, ...props }: LinkButtonProps) {
+  return (
+    <AriaLink
+      {...props}
+      className={cx(styles.button, stretch && styles.stretch, className)}
+      data-variant={variant}
+      data-size={size}
+    >
+      <Content icon={icon} iconAfter={iconAfter}>{children}</Content>
+    </AriaLink>
+  )
+}
+
+type IconButtonProps = Omit<AriaButtonProps, 'className' | 'children' | 'style' | 'aria-label'> & {
+  ref?: Ref<HTMLButtonElement>
   icon: IconName
-  size?: 'sm' | 'md'
-  variant?: 'ghost' | 'quiet'
-  locked?: boolean
-  ref?: Ref<HTMLButtonElement>
-}) {
+  label: string
+  variant?: 'tertiary' | 'secondary' | 'onBand'
+  size?: ButtonSize
+  className?: string
+}
+
+export function IconButton({ icon, label, variant = 'tertiary', size = 'md', className, ...props }: IconButtonProps) {
   return (
-    <button
-      {...rest}
-      ref={ref}
-      aria-label={label}
-      className={['icon-btn', `icon-btn-${size}`, `icon-btn-${variant}`, className ?? ''].filter(Boolean).join(' ')}
-      disabled={disabled || locked}
-      title={locked ? readOnlyReason : label}
-      type={type}
-    >
-      <Icon name={icon} size={size === 'sm' ? 16 : 18} />
-    </button>
+    <AriaButton {...props} aria-label={label} className={cx(styles.button, styles.iconOnly, className)} data-variant={variant} data-size={size}>
+      <Pictogram name={icon} />
+    </AriaButton>
   )
 }
 
-export function ButtonRow({ children, align = 'end' }: { children: ReactNode; align?: 'start' | 'end' | 'between' }) {
-  return <div className={`btn-row btn-row-${align}`}>{children}</div>
+export function TextLink({ className, ...props }: Omit<AriaLinkProps, 'className'> & { className?: string }) {
+  return <AriaLink {...props} className={cx(styles.textLink, className)} />
 }

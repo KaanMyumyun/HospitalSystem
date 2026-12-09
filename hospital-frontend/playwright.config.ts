@@ -11,6 +11,7 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   globalTeardown: './e2e/global-teardown.ts',
   reporter: [['list'], ['html', { open: 'never' }]],
+  grepInvert: process.env.VISUAL === '1' ? undefined : /@visual/,
   use: {
     baseURL: webUrl,
     locale: 'en-GB',
@@ -40,6 +41,7 @@ export default defineConfig({
         ForwardedHeaders__TrustAllProxies: 'true',
         Metrics__Port: '0',
         Logging__Console__LogToStandardErrorThreshold: 'Warning',
+        Demo__Enabled: 'true',
       },
     },
     {

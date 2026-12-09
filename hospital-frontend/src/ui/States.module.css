@@ -1,0 +1,137 @@
+.empty {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5);
+  border: var(--rule) dashed var(--hairline);
+  border-radius: var(--radius-2);
+}
+
+.empty[data-compact] {
+  padding: var(--space-4);
+  gap: var(--space-2) var(--space-3);
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-2);
+  background: var(--tint);
+  color: var(--ink-2);
+}
+
+.empty[data-compact] .emptyIcon {
+  width: 32px;
+  height: 32px;
+}
+
+.emptyText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.emptyTitle {
+  font-weight: var(--weight-heavy);
+}
+
+.emptyBody {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.emptyAction {
+  grid-column: 2;
+}
+
+.error {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-left: 6px solid var(--red);
+  border-radius: var(--radius-2);
+  background: var(--red-tint);
+  color: var(--ink);
+}
+
+.error > svg {
+  margin-top: var(--space-1);
+  color: var(--red);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  min-height: 24px;
+}
+
+.bar {
+  display: block;
+  height: 16px;
+  border-radius: var(--radius-1);
+  background: linear-gradient(90deg, var(--tint) 0%, var(--tint-2) 50%, var(--tint) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1400ms ease-in-out infinite;
+}
+
+.bar:nth-child(3n + 2) {
+  width: 82%;
+}
+
+.bar:nth-child(3n) {
+  width: 64%;
+}
+
+.loadingText {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: var(--rule) solid var(--tint-2);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

@@ -239,6 +239,9 @@ The system is divided into two independent layers:
 * React
 * TypeScript
 * Vite
+* React Aria Components (accessible controls)
+* TanStack Query (data) and TanStack Router (hash routes)
+* English and Bulgarian
 
 ### Tooling
 * .NET 10 SDK (pinned by `global.json`)
@@ -259,21 +262,21 @@ The system is divided into two independent layers:
 │   └── dependabot.yml
 │
 ├── hospital-frontend/              # Frontend (React + TypeScript + Vite)
-│   ├── e2e/                        # Playwright end-to-end tests (npm run e2e)
+│   ├── e2e/                        # Playwright end-to-end tests (npm run e2e) and the visual pass
 │   ├── public/
-│   ├── scripts/                    # generate-api-types.mjs (+ test)
+│   ├── scripts/                    # generate-api-types.mjs, design token and CSP guards (+ tests)
 │   ├── src/
-│   │   ├── api/                    # API client and session storage
-│   │   ├── app/                    # Session, routing, workspace (data, actions, refresh)
-│   │   ├── components/             # Dialogs shared across screens
-│   │   ├── lib/                    # Clinic time, dates, names, schedule slots, validation (+ tests)
-│   │   ├── screens/                # signin/, reception/, patients/, myday/, admin/, misc/
-│   │   ├── shell/                  # Sidebar, command palette; loads each screen when first shown
-│   │   ├── styles/                 # Design tokens (light and dark) and base styles
-│   │   ├── test/                   # Setup and helpers for the component tests
-│   │   ├── ui/                     # Buttons, fields, dialogs, toasts, icons
+│   │   ├── api/                    # API client, typed errors, session storage
+│   │   ├── app/                    # Router, guards, providers, theme
+│   │   ├── data/                   # Queries and mutations, request budget, retries
+│   │   ├── design/                 # Design tokens (light and dark) and base styles
+│   │   ├── features/               # signin/, reception/, patients/, myday/, admin/, shared/, system/
+│   │   ├── i18n/                   # English and Bulgarian catalogs, formatters, error wording
+│   │   ├── lib/                    # Clinic time, dates, slots, open slots, validation (+ tests)
+│   │   ├── shell/                  # Top bar, search, clinic clock, user menu
+│   │   ├── test/                   # Setup for the component tests
+│   │   ├── ui/                     # React Aria wrappers, signage parts, icons
 │   │   ├── api-schema.ts           # Generated from openapi.json; do not edit
-│   │   ├── App.tsx
 │   │   ├── types.ts
 │   │   └── main.tsx
 │   ├── Dockerfile
@@ -478,8 +481,8 @@ These migrations need attention on a database that already has data:
 
 * `AddScheduleWorkingDays` gives every existing schedule Monday to Friday,
   and keeps that as the column's default, so an older image can still create
-  schedules. Change the days on the Schedules screen afterwards if a doctor
-  works others.
+  schedules. Change the days in the doctor's Hours tab (Admin › Doctors)
+  afterwards if a doctor works others.
 
 * `OneSchedulePerDoctor` lets a doctor have only one schedule. It stops with
   `P0001` and changes nothing while a doctor has more than one. Delete all but
@@ -529,7 +532,7 @@ http://localhost:5272/swagger
 
 A new database has no users, and only an Admin can create users through the
 API. Create the first admin with `--create-admin`, after the schema exists. It
-asks for the password twice without showing it, and applies the Users screen's
+asks for the password twice without showing it, and applies the Staff screen's
 rules: a username that starts with a letter, a password of at least 8
 characters.
 
@@ -621,7 +624,7 @@ a build argument, and fails to build without one.
   account, and a new user cannot take a name that differs from an existing one
   only in case
 * Everyone except demo accounts can change their own password from the
-  sidebar
+  user menu
 * A token lasts an hour. While someone keeps using the app, the frontend
   swaps it for a new one (`POST /api/auth/refresh`) once it is ten minutes
   old, so a session in use carries on for up to 12 hours after signing in. A
@@ -631,10 +634,10 @@ a build argument, and fails to build without one.
 
 | Role | Screens |
 | --- | --- |
-| Admin | Departments, Doctors, Schedules, Users, Audit log |
-| FrontDesk | Reception (the weekly calendar), Patients |
+| Admin | Overview (what needs attention), Departments, Doctors (with their hours and time off), Staff, Audit log |
+| FrontDesk | Reception (a doctor's week, or a department's day), Patients |
 | Doctor | My day: their own appointments, one day at a time |
-| DemoAdmin, DemoFrontDesk | The Admin and FrontDesk screens, read-only, without the user list or the audit log |
+| DemoAdmin, DemoFrontDesk | The Admin and FrontDesk screens, read-only, without the staff list or the audit log |
 | Pending | None: cannot sign in until an admin assigns a role |
 
 ---
@@ -1008,16 +1011,23 @@ The Appointments, Auth, Department and User tests share seed data through
 
 The frontend's tests run with Vitest (`npm test`). Unit tests (`*.test.ts`,
 in `hospital-frontend/src` and `hospital-frontend/scripts`) run in Node and
-cover schedule slots and working days, clinic dates and times, names, phone
-numbers, search, form validation, HTTP error messages, the API client's
-booking errors and the API type generator.
+cover schedule slots, open slots and working days, clinic dates and times in
+both languages, department codes, names, phone numbers, form validation, the
+route search parameters, the request budget and retry rules, what each role
+may do, server error and audit log wording, the catalogs (Bulgarian must match
+English key for key), the API client's errors and the API type generator. Two
+guards run with them: `design-tokens.test.mjs` checks colour contrast in both
+themes and that stylesheets stay on the token scale, and
+`react-aria-csp.test.mjs` fails if a React Aria upgrade changes the inline
+styles the Content-Security-Policy allows by hash.
 
 Component tests (`*.test.tsx`) render into jsdom with Testing Library and use
-the app the way a person would, by role and label: the form controls, dialog
-and pager, the reception timetable and its keyboard navigation, the booking
-dialog's patient lookup, the appointment pane and the cancel dialog.
-`src/test` holds their setup and a helper that provides the workspace the app
-would. Whole screens are covered by the end-to-end tests.
+the app the way a person would, by role and label: the choice and date
+controls, the timetable's keyboard navigation, New booking (a patient on file,
+a possible duplicate, a server error), the appointment details and their demo
+locks, the cancel dialog, the affected-bookings dialog, the schedule editor's
+checks and the language switch. `src/test` holds their setup. Whole screens are
+covered by the end-to-end tests.
 
 ### End-to-end tests
 
@@ -1025,19 +1035,32 @@ would. Whole screens are covered by the end-to-end tests.
 against the real API and a PostgreSQL database. They cover:
 
 - **Sign-in:** missing fields, a wrong password, then signing in and out.
-  Each role sees only its own screens.
+  Each role sees only its own screens. Switching to Bulgarian and keeping it
+  after a reload. The server wake-up counter. Signing in again after the
+  session ends and landing on the same screen. Demo accounts, whose locks
+  explain themselves and which never get a refused request.
 - **Reception:** the week in clinic time, with the break and a day away.
-  Booking an open slot for a patient found on file, then cancelling it.
-  Moving a booking to another doctor and time. The booking's history.
-  Moving between slots with the keyboard. Session renewal.
-- **Admin:** editing a schedule's break, and the slot length and day checks.
-  Adding and removing time off, including over a booking. Making a new user a
-  doctor in a new department. Closing a department.
-- **Patients:** paging through a long search. Finding a patient from the
-  command palette, correcting their phone number, and opening their booking
-  in reception.
-- **Phone:** "My day" and reception without sideways scrolling, and the menu
-  drawer.
+  Booking an open slot for a patient on file, then cancelling with a reason.
+  New booking for a new patient at the earliest opening in a department, and
+  the possible-duplicate question. Moving a booking to another doctor and
+  week, then undoing it. A department's day. Moving between slots with the
+  keyboard. The pause after too many requests, session renewal, polling at
+  most once a minute, and switching cached weeks in under 400 ms.
+- **Admin:** editing a doctor's break, and the slot length and day checks.
+  Adding and removing time off, and the bookings it would cancel. Adding a
+  doctor with the wizard (new account, new department, hours). Closing a
+  department. Creating a staff account and giving it a role. The overview and
+  the audit log.
+- **Patients:** paging through a long search. Finding a record from the search
+  bar, correcting the phone number, and booking another visit from it. Opening
+  a cached record in under 400 ms.
+- **My day:** marking a started visit with one press, and correcting it.
+- **Phone:** reception, the doctor's day and the patient list without sideways
+  scrolling, and the bottom tab bar.
+
+Every screen and open dialog is scanned with axe for WCAG 2.2 AA, and
+`e2e/ux.ts` checks target sizes, one primary button per area and the number of
+tabs per role.
 
 `npm run e2e` starts what the tests need on ports of their own (API on 5290,
 app on 5190), so a dev server you have running is not touched:
@@ -1068,10 +1091,16 @@ cd hospital-frontend
 HOSPITALSYSTEM_TEST_POSTGRES='Host=localhost;Port=5432;Username=hospitaluser;Password=strongpassword;Database=postgres' npm run e2e
 ```
 
-A run takes about 40 seconds. For a failed test, `test-results/` keeps a
+A run takes about a minute. For a failed test, `test-results/` keeps a
 screenshot and a trace (`npx playwright show-trace <path>`), and
 `npx playwright show-report` opens the HTML report. CI does not run these
 tests: they need a database server and the API.
+
+`e2e/visual.spec.ts` is a screenshot pass over every screen and state, in both
+themes, both languages and three sizes, against a seeded clinic. `npm run e2e`
+skips it; `VISUAL=1 npx playwright test visual.spec.ts` runs it (same
+requirements) and writes the images to `test-results/visual/`. See the
+[frontend README](hospital-frontend/README.md#the-visual-pass).
 
 ### API contract
 

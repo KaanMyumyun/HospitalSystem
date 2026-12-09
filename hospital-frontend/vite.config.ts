@@ -2,6 +2,7 @@ import { copyFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import optimizeLocales from '@react-aria/optimize-locales-plugin'
 
 function notFoundPage(): Plugin {
   return {
@@ -13,12 +14,17 @@ function notFoundPage(): Plugin {
   }
 }
 
+const reactAriaStyleHashes = [
+  "'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='",
+  "'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg='",
+]
+
 function contentSecurityPolicy(apiUrl: string | undefined): Plugin {
   const apiOrigin = originOf(apiUrl?.trim() || 'http://localhost:5272/api')
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
+    `style-src 'self' ${reactAriaStyleHashes.join(' ')}`,
     "img-src 'self'",
     "font-src 'self'",
     `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}`,
@@ -58,7 +64,12 @@ export default defineConfig(({ command, mode }) => {
   if (command === 'build' && mode === 'production') requireApiUrl(apiUrl)
 
   return {
-    plugins: [react(), notFoundPage(), contentSecurityPolicy(apiUrl)],
+    plugins: [
+      react(),
+      optimizeLocales.vite({ locales: ['en-US', 'bg-BG'] }),
+      notFoundPage(),
+      contentSecurityPolicy(apiUrl),
+    ],
     build: { sourcemap: true, assetsInlineLimit: 0 },
   }
 })
