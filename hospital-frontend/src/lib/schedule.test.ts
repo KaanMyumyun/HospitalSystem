@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AppointmentDto, DoctorDto, ScheduleDto } from '../api/client'
 import { clinicDate } from './clinicTime'
 import {
+  buildSlotGrid,
   buildWeekSlots,
   canMarkAppointment,
   dateAtTime,
@@ -444,5 +445,27 @@ describe('weekOffsetOf', () => {
     expect(weekOffsetOf(new Date('2026-11-15T20:00:00Z'), now)).toBe(0)
     expect(weekOffsetOf(new Date('2026-11-16T08:00:00Z'), now)).toBe(1)
     expect(weekOffsetOf(new Date('2026-10-28T08:00:00Z'), now)).toBe(-2)
+  })
+})
+
+describe('buildSlotGrid', () => {
+  const monday = new Date('2026-12-07T00:00:00Z')
+  const tuesday = new Date('2026-12-08T00:00:00Z')
+  const twoHours: ScheduleDto = { ...oneHourSchedule, endTime: '2026-01-01T11:00:00Z' }
+
+  it('keeps a future cancellation on its reopened slot as a ghost', () => {
+    const cancelled = appointmentAt(new Date('2026-12-08T09:00:00Z'), { status: 'Cancelled', appointmentId: 5 })
+    const grid = buildSlotGrid(twoHours, 42, [cancelled], [monday, tuesday], new Date('2026-12-07T12:00:00Z').getTime())
+    const slot = grid[0]?.[1]
+    expect(slot?.status).toBe('available')
+    expect(slot?.appointment).toBeUndefined()
+    expect(slot?.ghost?.appointmentId).toBe(5)
+  })
+
+  it('reads the past from the time it is given, not from the computer clock', () => {
+    const grid = buildSlotGrid(twoHours, 42, [], [monday], new Date('2026-12-07T10:30:00Z').getTime())
+    expect(grid.map((row) => row[0]?.status)).toEqual(['past', 'past'])
+    const earlier = buildSlotGrid(twoHours, 42, [], [monday], new Date('2026-12-07T09:30:00Z').getTime())
+    expect(earlier.map((row) => row[0]?.status)).toEqual(['past', 'available'])
   })
 })

@@ -1,0 +1,49 @@
+.reason {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.affected {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.affectedHead,
+.affectedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 4rem;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--hair) solid var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.affectedHead {
+  gap: var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: var(--rule) solid var(--ink);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-sign);
+  text-transform: uppercase;
+}
+
+.affectedWhen {
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.affectedWho {
+  color: var(--ink-3);
+  font-weight: var(--weight-strong);
+}
+
+.affectedMore {
+  padding: var(--space-2) 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}

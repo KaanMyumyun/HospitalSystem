@@ -1,0 +1,84 @@
+.steps {
+  --marker: 28px;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: var(--hair) solid var(--hairline);
+}
+
+.step:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: var(--marker);
+  height: var(--marker);
+  border: var(--rule) solid var(--control);
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+}
+
+.step[data-state='current'] .number {
+  border-color: var(--inverse);
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.step[data-state='done'] .number {
+  border-color: var(--tint-2);
+  background: var(--tint-2);
+  color: var(--ink);
+}
+
+.headText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-heavy);
+}
+
+.step[data-state='upcoming'] .title {
+  color: var(--ink-3);
+}
+
+.summary {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-4);
+  padding-left: calc(var(--marker) + var(--space-3));
+}
+
+@container (max-width: 380px) {
+  .body {
+    padding-left: 0;
+  }
+}

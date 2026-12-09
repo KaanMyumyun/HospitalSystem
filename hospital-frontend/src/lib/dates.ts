@@ -1,32 +1,57 @@
 import { clinicDate, clinicTimeZone, wallClock } from './clinicTime'
 import { clockLabel } from './time'
 
-function inClinic(instant: Date | number, options: Intl.DateTimeFormatOptions) {
-  return new Date(instant).toLocaleDateString('en-GB', { ...options, timeZone: clinicTimeZone() })
+const english = 'en-GB'
+
+function inClinic(instant: Date | number, options: Intl.DateTimeFormatOptions, locale: string) {
+  return new Date(instant).toLocaleDateString(locale, { ...options, timeZone: clinicTimeZone() })
 }
 
-export function weekdayShort(day: Date | number) {
-  return inClinic(day, { weekday: 'short' })
+function dateOnly(value: string) {
+  const [year = 0, month = 1, day = 1] = value.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day))
 }
 
-export function weekdayLong(day: Date | number) {
-  return inClinic(day, { weekday: 'long' })
+function capitalise(text: string, locale: string) {
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
 }
 
-export function dayOfMonth(day: Date | number) {
-  return inClinic(day, { day: 'numeric' })
+export function weekdayShort(day: Date | number, locale = english) {
+  return inClinic(day, { weekday: 'short' }, locale)
 }
 
-export function longDate(day: Date | number) {
-  return inClinic(day, { weekday: 'long', day: 'numeric', month: 'long' })
+export function weekdayLong(day: Date | number, locale = english) {
+  return inClinic(day, { weekday: 'long' }, locale)
 }
 
-export function mediumDate(day: Date | number) {
-  return inClinic(day, { weekday: 'short', day: 'numeric', month: 'short' })
+export function dayOfMonth(day: Date | number, locale = english) {
+  return inClinic(day, { day: 'numeric' }, locale)
 }
 
-export function fullDate(day: Date | number) {
-  return inClinic(day, { day: 'numeric', month: 'long', year: 'numeric' })
+export function longDate(day: Date | number, locale = english) {
+  return inClinic(day, { weekday: 'long', day: 'numeric', month: 'long' }, locale)
+}
+
+export function mediumDate(day: Date | number, locale = english) {
+  return inClinic(day, { weekday: 'short', day: 'numeric', month: 'short' }, locale)
+}
+
+export function monthYear(day: Date | number, locale = english) {
+  return inClinic(day, { month: 'long', year: 'numeric' }, locale)
+}
+
+export function monthShort(day: Date | number, locale = english) {
+  if (locale.startsWith('en')) return inClinic(day, { month: 'short' }, locale)
+  const long = inClinic(day, { month: 'long' }, locale)
+  return long.length <= 4 ? long : `${long.slice(0, 3)}.`
+}
+
+export function shortDate(day: Date | number, locale = english) {
+  return inClinic(day, { day: 'numeric', month: 'short' }, locale)
+}
+
+export function fullDate(day: Date | number, locale = english) {
+  return inClinic(day, { day: 'numeric', month: 'long', year: 'numeric' }, locale)
 }
 
 export function timeOf(instant: Date | number) {
@@ -39,13 +64,21 @@ export function minutesOfDay(instant: Date | number) {
   return reading.getUTCHours() * 60 + reading.getUTCMinutes()
 }
 
-export function weekRangeLabel(from: Date, lastDay: Date) {
+export function weekRangeLabel(from: Date, lastDay: Date, locale = english) {
+  if (!locale.startsWith('en')) {
+    return new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: clinicTimeZone(),
+    }).formatRange(from, lastDay)
+  }
   const start = wallClock(from)
   const end = wallClock(lastDay)
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear()
   const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth()
   const month = (reading: Date, style: 'long' | 'short') =>
-    reading.toLocaleDateString('en-GB', { month: style, timeZone: 'UTC' })
+    reading.toLocaleDateString(locale, { month: style, timeZone: 'UTC' })
   if (sameMonth) return `${start.getUTCDate()}–${end.getUTCDate()} ${month(end, 'long')} ${end.getUTCFullYear()}`
   if (sameYear) {
     return `${start.getUTCDate()} ${month(start, 'short')} – ${end.getUTCDate()} ${month(end, 'short')} ${end.getUTCFullYear()}`
@@ -53,26 +86,20 @@ export function weekRangeLabel(from: Date, lastDay: Date) {
   return `${start.getUTCDate()} ${month(start, 'short')} ${start.getUTCFullYear()} – ${end.getUTCDate()} ${month(end, 'short')} ${end.getUTCFullYear()}`
 }
 
-export function relativeDay(day: Date | number, now: Date | number = Date.now()) {
-  const target = clinicDate(day)
-  const today = clinicDate(now)
-  if (target === today) return 'Today'
-  const shift = (offset: number) => {
-    const reading = wallClock(now)
-    return new Date(
-      Date.UTC(reading.getUTCFullYear(), reading.getUTCMonth(), reading.getUTCDate() + offset),
-    )
-      .toISOString()
-      .slice(0, 10)
-  }
-  if (target === shift(1)) return 'Tomorrow'
-  if (target === shift(-1)) return 'Yesterday'
-  return null
+export function dayOffset(day: Date | number, now: Date | number) {
+  const target = dateOnly(clinicDate(day)).getTime()
+  const today = dateOnly(clinicDate(now)).getTime()
+  return Math.round((target - today) / 86_400_000)
 }
 
-export function dateOnlyLabel(value: string, style: 'short' | 'long' = 'short') {
-  const [year = 0, month = 1, day = 1] = value.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', {
+export function relativeDay(day: Date | number, now: Date | number = Date.now(), locale = english) {
+  const offset = dayOffset(day, now)
+  if (Math.abs(offset) > 1) return null
+  return capitalise(new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(offset, 'day'), locale)
+}
+
+export function dateOnlyLabel(value: string, style: 'short' | 'long' = 'short', locale = english) {
+  return dateOnly(value).toLocaleDateString(locale, {
     day: 'numeric',
     month: style === 'long' ? 'long' : 'short',
     year: 'numeric',
@@ -80,9 +107,13 @@ export function dateOnlyLabel(value: string, style: 'short' | 'long' = 'short') 
   })
 }
 
-export function dateOnlyShort(value: string) {
-  const [year = 0, month = 1, day = 1] = value.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', {
+export function dateOnlyRange(first: string, last: string, locale = english) {
+  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  return first === last ? format.format(dateOnly(first)) : format.formatRange(dateOnly(first), dateOnly(last))
+}
+
+export function dateOnlyShort(value: string, locale = english) {
+  return dateOnly(value).toLocaleDateString(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -98,11 +129,13 @@ export function ageOn(dateOfBirth: string, on: string) {
   return Math.max(0, age)
 }
 
-export function greeting(now: Date | number = Date.now()) {
+export type DayPart = 'morning' | 'afternoon' | 'evening'
+
+export function dayPart(now: Date | number = Date.now()): DayPart {
   const hour = wallClock(now).getUTCHours()
-  if (hour >= 5 && hour < 12) return 'Good morning'
-  if (hour >= 12 && hour < 18) return 'Good afternoon'
-  return 'Good evening'
+  if (hour >= 5 && hour < 12) return 'morning'
+  if (hour >= 12 && hour < 18) return 'afternoon'
+  return 'evening'
 }
 
 export function zoneCity(zone: string = clinicTimeZone()) {

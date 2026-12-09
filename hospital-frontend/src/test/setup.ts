@@ -10,4 +10,40 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   }
 }
 
+if (typeof globalThis.ResizeObserver !== 'function') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
+if (typeof window.matchMedia !== 'function') {
+  window.matchMedia = (media: string) =>
+    ({
+      matches: false,
+      media,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList
+}
+
+window.scrollTo = () => {}
+
+if (typeof Element.prototype.scrollIntoView !== 'function') {
+  Element.prototype.scrollIntoView = function scrollIntoView() {}
+}
+
+if (typeof Element.prototype.getAnimations !== 'function') {
+  Element.prototype.getAnimations = () => []
+}
+
+if (typeof Element.prototype.checkVisibility !== 'function') {
+  Element.prototype.checkVisibility = () => true
+}
+
 afterEach(cleanup)

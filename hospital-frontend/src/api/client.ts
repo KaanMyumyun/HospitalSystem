@@ -35,26 +35,92 @@ export type CancelAffected = { cancelAffectedAppointments: true; cancellationRea
 export const usersPageSize = 50
 export const pageSize = 50
 
-export class PossiblePatientMatchError extends Error {
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+export class NetworkError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'NetworkError'
+  }
+}
+
+export class RequestTimeoutError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'RequestTimeoutError'
+  }
+}
+
+export class SessionExpiredError extends ApiError {
+  constructor(message: string) {
+    super(message, 401)
+    this.name = 'SessionExpiredError'
+  }
+}
+
+export class ForbiddenError extends ApiError {
+  readonly demo: boolean
+
+  constructor(message: string, demo: boolean) {
+    super(message, 403)
+    this.name = 'ForbiddenError'
+    this.demo = demo
+  }
+}
+
+export class TooManyRequestsError extends ApiError {
+  readonly retryAfterSeconds: number | null
+
+  constructor(message: string, retryAfter: number | null) {
+    super(message, 429)
+    this.name = 'TooManyRequestsError'
+    this.retryAfterSeconds = retryAfter
+  }
+}
+
+export class ServiceBusyError extends ApiError {
+  readonly retryAfterSeconds: number | null
+
+  constructor(message: string, status: number, retryAfter: number | null) {
+    super(message, status)
+    this.name = 'ServiceBusyError'
+    this.retryAfterSeconds = retryAfter
+  }
+}
+
+export class PossiblePatientMatchError extends ApiError {
   readonly matches: PatientMatchDto[]
 
   constructor(message: string, matches: PatientMatchDto[]) {
-    super(message)
+    super(message, 409)
     this.name = 'PossiblePatientMatchError'
     this.matches = matches
   }
 }
 
-export class AffectedBookingsError extends Error {
+export class AffectedBookingsError extends ApiError {
   readonly count: number
   readonly bookings: AffectedAppointmentDto[]
 
   constructor(message: string, count: number, bookings: AffectedAppointmentDto[]) {
-    super(message)
+    super(message, 409)
     this.name = 'AffectedBookingsError'
     this.count = count
     this.bookings = bookings
   }
+}
+
+function retryAfterSeconds(header: string | null) {
+  const seconds = Number(header)
+  return header && Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : null
 }
 
 type Outcome = { isSuccess: boolean; error: string | null }
@@ -133,6 +199,15 @@ export function wakeApi() {
   void fetch(`${API_ORIGIN}/health/ready`, { mode: 'no-cors', cache: 'no-store' }).catch(() => undefined)
 }
 
+export async function probeApi(signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(signInTimeoutMs)
+  await fetch(`${API_ORIGIN}/health/ready`, {
+    mode: 'no-cors',
+    cache: 'no-store',
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  })
+}
+
 export async function login(name: string, password: string): Promise<LoginResult> {
   return signIn('/api/auth/login', { name, password } satisfies Api.LoginDto)
 }
@@ -206,6 +281,18 @@ export async function loadHospitalData(signal?: AbortSignal) {
   ])
 
   return { departments, doctors, schedules }
+}
+
+export async function loadDepartments(signal?: AbortSignal) {
+  return getData<Api.ViewDepartmentDtoListServiceResult>('/api/departments', signal)
+}
+
+export async function loadDoctors(signal?: AbortSignal) {
+  return getData<Api.DoctorDisplayDtoListServiceResult>('/api/doctors', signal)
+}
+
+export async function loadSchedules(signal?: AbortSignal) {
+  return getData<Api.ViewScheduleListServiceResult>('/api/schedules', signal)
 }
 
 export async function loadAppointments(doctorId: number, from: Date, to: Date, signal?: AbortSignal) {
@@ -379,7 +466,7 @@ export function canListUsers(role: UserRole) {
 async function getData<R extends DataOutcome>(path: string, signal?: AbortSignal): Promise<NonNullable<R['data']>> {
   const result = await request<R>(path, { signal })
   if (!result.isSuccess || result.data == null) {
-    throw new Error(result.error ?? 'Request failed')
+    throw new ApiError(result.error ?? 'Request failed', 200)
   }
   return result.data
 }
@@ -391,7 +478,7 @@ async function send<R extends Outcome>(method: 'POST' | 'PUT' | 'PATCH' | 'DELET
   })
 
   if (!result.isSuccess) {
-    throw new Error(result.error ?? 'Operation failed')
+    throw new ApiError(result.error ?? 'Operation failed', 200)
   }
 
   return result
@@ -416,10 +503,10 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = requ
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
-      throw new Error('Request timed out. Please try again.', { cause: error })
+      throw new RequestTimeoutError('Request timed out. Please try again.', { cause: error })
     }
     if (error instanceof TypeError) {
-      throw new Error(unreachableMessage, { cause: error })
+      throw new NetworkError(unreachableMessage, { cause: error })
     }
     throw error
   }
@@ -442,17 +529,25 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = requ
         clearSession()
         window.dispatchEvent(new Event(sessionExpiredEvent))
       }
-      throw new Error('Your session has expired. Please sign in again.')
+      throw new SessionExpiredError('Your session has expired. Please sign in again.')
     }
     if (response.status === 403) {
-      throw new Error(
-        isDemoRole(session?.role)
-          ? 'Not allowed to do that. Demo accounts are read-only.'
-          : 'Not allowed to do that.',
+      const demo = isDemoRole(session?.role)
+      throw new ForbiddenError(
+        demo ? 'Not allowed to do that. Demo accounts are read-only.' : 'Not allowed to do that.',
+        demo,
       )
     }
     if (response.status === 429) {
-      throw new Error(tooManyRequestsMessage(response.headers.get('Retry-After')))
+      const header = response.headers.get('Retry-After')
+      throw new TooManyRequestsError(tooManyRequestsMessage(header), retryAfterSeconds(header))
+    }
+    if (response.status === 503) {
+      throw new ServiceBusyError(
+        isJson && message ? message : unreadableResponseMessage(response.status),
+        response.status,
+        retryAfterSeconds(response.headers.get('Retry-After')),
+      )
     }
     const possibleMatches: unknown = payload?.possibleMatches
     if (response.status === 409 && Array.isArray(possibleMatches) && possibleMatches.length > 0) {
@@ -470,13 +565,13 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = requ
       )
     }
     if (!isJson) {
-      throw new Error(unreadableResponseMessage(response.status))
+      throw new ApiError(unreadableResponseMessage(response.status), response.status)
     }
-    throw new Error(message ?? `Request failed with ${response.status}`)
+    throw new ApiError(message ?? `Request failed with ${response.status}`, response.status)
   }
 
   if (!isJson) {
-    throw new Error(unreadableResponseMessage(response.status))
+    throw new ApiError(unreadableResponseMessage(response.status), response.status)
   }
 
   return payload as T
