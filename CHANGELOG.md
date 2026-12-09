@@ -302,6 +302,9 @@ tagged releases yet, so everything is listed under Unreleased.
   side-sheet editor that checks hours, slot length, days and the break before
   saving, and layouts for phones. Screens say when the API cannot be reached.
   The folder, build, `Dockerfile` and deployment are unchanged.
+- The API uses Swashbuckle 11, which is built on `Microsoft.OpenApi` 3.x, so
+  `Microsoft.OpenApi` is on 3.x again. Swagger and `openapi.json` are
+  unchanged.
 
 ### Removed
 

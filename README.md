@@ -1091,9 +1091,10 @@ The generator, `scripts/generate-api-types.mjs`, is a small script of its own
 because openapi-typescript needs TypeScript 5's compiler API, which TypeScript
 7 does not have.
 
-Keep `Microsoft.OpenApi` on 2.x: Swashbuckle is built against it, and with 3.x
-`/swagger/v1/swagger.json` fails with a 500. Dependabot does not propose major
-updates for it.
+Keep `Microsoft.OpenApi` on the major version Swashbuckle is built against:
+3.x for Swashbuckle 11. With another major, restore fails or
+`/swagger/v1/swagger.json` answers 500. Dependabot does not propose major
+updates for it, so move it by hand when Swashbuckle needs a new one.
 
 ### Run Tests
 
