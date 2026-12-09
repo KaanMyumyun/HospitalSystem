@@ -302,6 +302,9 @@ tagged releases yet, so everything is listed under Unreleased.
   side-sheet editor that checks hours, slot length, days and the break before
   saving, and layouts for phones. Screens say when the API cannot be reached.
   The folder, build, `Dockerfile` and deployment are unchanged.
+- The API uses Swashbuckle 11, which is built on `Microsoft.OpenApi` 3.x, so
+  `Microsoft.OpenApi` is on 3.x again. Swagger and `openapi.json` are
+  unchanged.
 
 ### Removed
 
@@ -396,6 +399,12 @@ tagged releases yet, so everything is listed under Unreleased.
   refuses the rest at once with 503 and `Retry-After`. A request that waits
   longer than the connection string's `Timeout` for a connection, or whose
   database work times out, also gets 503.
+- The backend image builds again. A Dependabot update had moved it to the
+  .NET 11 SDK and runtime images, but the API targets .NET 10, so it is back
+  on .NET 10 images, and Dependabot no longer proposes major updates for
+  them. A newer Alpine busybox also creates a `klogd` user with the ids the
+  image used to run as (100:101), so creating that user failed; the image
+  now runs as the base image's own non-root `app` user (uid 1654).
 
 ### Security
 

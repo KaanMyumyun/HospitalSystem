@@ -71,7 +71,8 @@ scale-up runs the exact image tag built from the commit that passed CI.
 Every action is pinned to a full commit SHA, because a version tag can be
 moved to different code. For the same reason the Dockerfiles pin each base
 image by digest as well as tag. Dependabot (`.github/dependabot.yml`) opens
-weekly pull requests that update both kinds of pin.
+weekly pull requests that update both kinds of pin. It does not move the .NET
+images to a new major version: those follow the projects' target framework.
 
 The workflows read these repository variables. All but the last two can be
 secrets instead. Docker Image CI also needs the `DOCKER_USERNAME` and
@@ -1091,9 +1092,10 @@ The generator, `scripts/generate-api-types.mjs`, is a small script of its own
 because openapi-typescript needs TypeScript 5's compiler API, which TypeScript
 7 does not have.
 
-Keep `Microsoft.OpenApi` on 2.x: Swashbuckle is built against it, and with 3.x
-`/swagger/v1/swagger.json` fails with a 500. Dependabot does not propose major
-updates for it.
+Keep `Microsoft.OpenApi` on the major version Swashbuckle is built against:
+3.x for Swashbuckle 11. With another major, restore fails or
+`/swagger/v1/swagger.json` answers 500. Dependabot does not propose major
+updates for it, so move it by hand when Swashbuckle needs a new one.
 
 ### Run Tests
 
